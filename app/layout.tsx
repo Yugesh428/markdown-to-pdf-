@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Markdown to PDF",
-  description: "Convert Markdown to PDF and download it instantly",
+  title: "DevTools — Markdown to PDF & Code Explainer",
+  description: "Convert Markdown to PDF and explain any code in plain English",
 };
 
 export default function RootLayout({

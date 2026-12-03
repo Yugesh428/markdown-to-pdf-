@@ -62,7 +62,6 @@ export default function MarkdownEditor() {
     try {
       const element = previewRef.current;
 
-      // Temporarily expand to full height for capture
       const canvas = await html2canvas(element, {
         scale: 2,
         useCORS: true,
@@ -81,8 +80,7 @@ export default function MarkdownEditor() {
       const imgWidthPx = canvas.width;
       const imgHeightPx = canvas.height;
 
-      // Scale image to fit content width
-      const scale = contentWidth / (imgWidthPx * 0.264583); // px to mm
+      const scale = contentWidth / (imgWidthPx * 0.264583);
       const imgHeightMm = imgHeightPx * 0.264583 * scale;
 
       const pdf = new jsPDF("p", "mm", "a4");
@@ -91,7 +89,6 @@ export default function MarkdownEditor() {
       let remainingHeight = imgHeightMm;
       const pageContentHeight = pdfHeight - margin * 2;
 
-      // Slice image across multiple pages if needed
       let page = 0;
       while (remainingHeight > 0) {
         if (page > 0) {
@@ -103,22 +100,11 @@ export default function MarkdownEditor() {
         const sliceHeightPx = (sliceHeightMm / imgHeightMm) * imgHeightPx;
         const sliceStartPx = page * (pageContentHeight / imgHeightMm) * imgHeightPx;
 
-        // Create a slice canvas
         const sliceCanvas = document.createElement("canvas");
         sliceCanvas.width = imgWidthPx;
         sliceCanvas.height = sliceHeightPx;
         const ctx = sliceCanvas.getContext("2d")!;
-        ctx.drawImage(
-          canvas,
-          0,
-          sliceStartPx,
-          imgWidthPx,
-          sliceHeightPx,
-          0,
-          0,
-          imgWidthPx,
-          sliceHeightPx
-        );
+        ctx.drawImage(canvas, 0, sliceStartPx, imgWidthPx, sliceHeightPx, 0, 0, imgWidthPx, sliceHeightPx);
 
         const sliceData = sliceCanvas.toDataURL("image/png");
         pdf.addImage(sliceData, "PNG", margin, yOffset, contentWidth, sliceHeightMm);
@@ -146,25 +132,19 @@ export default function MarkdownEditor() {
   const charCount = markdown.length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex flex-col">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 shadow-sm px-6 py-4 flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">Markdown to PDF</h1>
-            <p className="text-xs text-gray-500">Write · Preview · Download</p>
-          </div>
+    <div className="flex flex-col bg-white" style={{ height: "calc(100vh - 57px)" }}>
+      {/* Toolbar */}
+      <div className="bg-white border-b border-gray-200 px-6 py-2 flex items-center justify-between flex-wrap gap-3">
+        <div className="flex gap-6 text-xs text-gray-500">
+          <span>{wordCount} words</span>
+          <span>{charCount} characters</span>
+          <span>{markdown.split("\n").length} lines</span>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
           {/* File name input */}
-          <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-2">
-            <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-1.5">
+            <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
             </svg>
             <input
@@ -172,14 +152,14 @@ export default function MarkdownEditor() {
               value={fileName}
               onChange={(e) => setFileName(e.target.value)}
               placeholder="filename"
-              className="bg-transparent text-sm text-gray-700 outline-none w-32"
+              className="bg-transparent text-xs text-gray-700 outline-none w-28"
             />
             <span className="text-xs text-gray-400">.pdf</span>
           </div>
 
           <button
             onClick={clearEditor}
-            className="px-4 py-2 text-sm text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-3 py-1.5 text-xs text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Clear
           </button>
@@ -187,11 +167,11 @@ export default function MarkdownEditor() {
           <button
             onClick={downloadPDF}
             disabled={loading || !markdown.trim()}
-            className="flex items-center gap-2 px-5 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+            className="flex items-center gap-2 px-4 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
           >
             {loading ? (
               <>
-                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                 </svg>
@@ -199,7 +179,7 @@ export default function MarkdownEditor() {
               </>
             ) : (
               <>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
                 Download PDF
@@ -207,17 +187,10 @@ export default function MarkdownEditor() {
             )}
           </button>
         </div>
-      </header>
-
-      {/* Stats bar */}
-      <div className="bg-gray-50 border-b border-gray-200 px-6 py-1.5 flex gap-6 text-xs text-gray-500">
-        <span>{wordCount} words</span>
-        <span>{charCount} characters</span>
-        <span>{markdown.split("\n").length} lines</span>
       </div>
 
       {/* Editor + Preview */}
-      <div className="flex flex-1 overflow-hidden" style={{ height: "calc(100vh - 110px)" }}>
+      <div className="flex flex-1 overflow-hidden">
         {/* Editor pane */}
         <div className="w-1/2 flex flex-col border-r border-gray-200">
           <div className="bg-white border-b border-gray-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 flex items-center gap-2">
